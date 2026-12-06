@@ -1,9 +1,9 @@
 """Filtro de Bloom implementado à mão para a Operação Sentinela."""
 
+import hashlib
 import math
 
 LN2 = math.log(2)
-
 
 def calcular_m(n_esperado, taxa_fp):
     """Quantidade de bits: m = ceil(-n * ln(p) / (ln 2)^2)."""
@@ -13,15 +13,24 @@ def calcular_m(n_esperado, taxa_fp):
         raise ValueError("taxa_fp deve estar entre 0 e 1 (exclusivo)")
     return math.ceil(-n_esperado * math.log(taxa_fp) / (LN2 ** 2))
 
-
 def calcular_k(m, n_esperado):
     """Quantidade de funções de hash: k = (m / n) * ln 2, no mínimo 1."""
     return max(1, round((m / n_esperado) * LN2))
 
-
 def taxa_fp_teorica(m, k, n_inseridos):
     """Taxa de falsos positivos esperada: (1 - e^(-k*n/m))^k."""
     return (1 - math.exp(-k * n_inseridos / m)) ** k
+
+def calcular_posicoes(identificador, k, m):
+    """Gera as k posições do id no vetor usando double hashing.
+
+    Um único hash de 128 bits é dividido em dois números de 64 bits (h1 e h2).
+    A i-ésima posição é (h1 + i * h2) mod m, para i = 0, 1, ..., k-1.
+    """
+    digest = hashlib.blake2b(identificador.encode("utf-8"), digest_size=16).digest()
+    h1 = int.from_bytes(digest[:8], "little")
+    h2 = int.from_bytes(digest[8:], "little") | 1 
+    return [(h1 + i * h2) % m for i in range(k)]
 
 
 class VetorDeBits:
@@ -46,3 +55,5 @@ class VetorDeBits:
     def bits_ligados(self):
 
         return sum(bin(b).count("1") for b in self.bytes)
+
+    
