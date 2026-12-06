@@ -60,22 +60,81 @@ def listar_grupos(n, uf):
 
     return list(grupos_por_raiz.values())
 
+def formatar_percentual(valor):
+    """Formata 62.5 como '62,50' (duas casas, vírgula decimal)."""
+    return f"{valor:.2f}".replace(".", ",")
+
+def montar_relatorio(n, m, selecionadas, custo_total, custo_todas, grupos):
+    """Monta o texto do relatório principal no formato do enunciado."""
+    linhas = []
+    linhas.append("=== CONECTA BRASIL ===")
+    linhas.append("")
+    linhas.append(f"Municípios analisados: {n}")
+    linhas.append(f"Conexões disponíveis: {m}")
+    linhas.append("")
+    linhas.append("Conexões selecionadas:")
+    linhas.append("")
+    for a, b, custo, restantes in selecionadas:
+        linhas.append(f"{a} - {b} | Custo: {custo}")
+    linhas.append("")
+    linhas.append("-" * 28)
+    linhas.append("")
+    linhas.append(f"Total de conexões: {len(selecionadas)}")
+    linhas.append(f"Custo total: {custo_total}")
+    linhas.append("")
+
+    if len(grupos) == 1:
+        economia = custo_todas - custo_total
+        if custo_todas > 0:
+            percentual = economia / custo_todas * 100
+        else:
+            percentual = 0
+        linhas.append(f"Custo de todas as conexões: {custo_todas}")
+        linhas.append(f"Economia obtida: {economia}")
+        linhas.append(f"Economia percentual: {formatar_percentual(percentual)}%")
+        linhas.append("")
+        linhas.append("Situação: REDE COMPLETAMENTE CONECTADA")
+    else:
+        linhas.append("Situação: REDE INVIÁVEL")
+        linhas.append("")
+        linhas.append(f"Grupos isolados: {len(grupos)}")
+        for numero, grupo in enumerate(grupos, start=1):
+            cidades = ", ".join(str(cidade) for cidade in grupo)
+            linhas.append(f"Grupo {numero}: {cidades}")
+
+    return "\n".join(linhas) + "\n"
+
+def montar_historico(selecionadas):
+    """Monta o texto do historico.txt: um bloco por conexão selecionada."""
+    blocos = []
+    for a, b, custo, restantes in selecionadas:
+        bloco = (
+            f"Conexão: {a} - {b}\n"
+            f"Custo: {custo}\n"
+            f"Grupos independentes restantes: {restantes}"
+        )
+        blocos.append(bloco)
+    return "\n\n".join(blocos) + "\n"
+
+def gravar(caminho, texto):
+    """Grava o texto num arquivo em UTF-8."""
+    with open(caminho, "w", encoding="utf-8", newline="\n") as arquivo: 
+        arquivo.write(texto)
 
 if __name__ == "__main__":
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")
+
     for nome in ["exemplo.txt", "desconexa.txt"]:
         n, m, conexoes = ler_rede(nome)
         selecionadas, custo_total, custo_todas, uf = kruskal(n, conexoes)
 
-        print("Arquivo:", nome)
-        print("Conexões escolhidas:", len(selecionadas), "| Custo:", custo_total)
+        grupos = listar_grupos(n, uf)
 
-        if uf.grupos == 1:
-            print("Situação: VIÁVEL")
-        else:
-            print("Situação: INVIÁVEL")
-            for grupo in listar_grupos(n, uf):
-                print("  Grupo:", grupo)
-                
-        print()
+        relatorio = montar_relatorio(n, m, selecionadas, custo_total, custo_todas, grupos)
+        print(relatorio)
 
+        gravar("saida.txt", relatorio)
+        gravar("historico.txt", montar_historico(selecionadas))
+    
     
