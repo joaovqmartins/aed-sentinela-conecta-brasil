@@ -52,3 +52,4 @@ if __name__ == "__main__":
     print(uf.grupos)
     print(uf.union(1, 4))
 
+#print(uf.tamanho)
