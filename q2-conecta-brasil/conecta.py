@@ -1,3 +1,5 @@
+from union_find import UnionFind
+
 def ler_rede(caminho):
     """Lê o arquivo da rede e devolve (n, m, conexoes).
     
@@ -19,8 +21,37 @@ def ler_rede(caminho):
 
     return n, m, conexoes
 
+def kruskal(n, conexoes):
+    """"Escolhe as conexões de menor custo total que ligam todos os municípios.
+    
+    Devolve (selecionadas, custo_total, custo_todas. uf), em que cada item de selecionadas é (a, b, custo, grupos_restantes)."""
+
+    custo_todas = sum(conexao[0] for conexao in conexoes)
+
+    ordenadas = sorted(conexoes)
+    uf = UnionFind(n)
+    selecionadas = []
+    custo_total = 0 
+
+    for custo, indice, a, b in ordenadas:
+        if uf.grupos == 1:
+            break
+        if a == b:
+            continue
+
+        if uf.union(a, b):
+            selecionadas.append((a, b, custo, uf.grupos))
+            custo_total += custo
+
+    return selecionadas, custo_total, custo_todas, uf
+
 if __name__ == "__main__":
     n, m, conexoes = ler_rede("exemplo.txt")
-    print("N =", n, "| M =", m)
-    print("Primeiras 3:", conexoes[:3])
-    print("Total lido:", len(conexoes))
+    selecionadas, custo_total, custo_todas, uf = kruskal(n, conexoes)
+
+    for a, b, custo, grupos in selecionadas:
+        print(a, "-", b, "| Custo:", custo, "| Grupos:", grupos)
+
+    print("Custo total:", custo_total)
+    print("Custo de todas:", custo_todas)
+    print("Grupo no final:", uf.grupos)
