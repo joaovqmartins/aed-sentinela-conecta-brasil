@@ -1,13 +1,13 @@
 def ler_rede(caminho):
-    """lê o arquivo da rede e devolve (n, m, conexoes).
+    """Lê o arquivo da rede e devolve (n, m, conexoes).
     
     Cada conexão é uma tupla (custo, indice, a, b) em que indice é a posição da conexão no arquivo (0, 1, 2, ...).
     """
     with open(caminho, encoding="utf-8") as arquivo:
         numeros = arquivo.read().split()
 
-    n= int(numeros[0])
-    m= int(numeros[1])
+    n = int(numeros[0])
+    m = int(numeros[1])
 
     conexoes = []
     for i in range(m):
