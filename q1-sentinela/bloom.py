@@ -56,4 +56,31 @@ class VetorDeBits:
 
         return sum(bin(b).count("1") for b in self.bytes)
 
-    
+
+class FiltroBloom:
+    """Filtro de Bloom: diz se um id é DEFINITIVAMENTE desconhecido ou POSSIVELMENTE conhecido."""
+
+    def __init__(self, n_esperado, taxa_fp):
+        self.n_esperado = n_esperado
+        self.taxa_fp = taxa_fp
+        self.m = calcular_m(n_esperado, taxa_fp)
+        self.k = calcular_k(self.m, n_esperado)       
+        self.bits = VetorDeBits(self.m)
+        self.quantidade = 0                          
+
+    def adicionar(self, identificador):
+        for posicao in calcular_posicoes(identificador, self.k, self.m):
+            self.bits.ligar(posicao)
+        self.quantidade += 1
+
+    def contem(self, identificador):
+        for posicao in calcular_posicoes(identificador, self.k, self.m):
+            if not self.bits.testar(posicao):
+                return False   
+        return True             
+
+    def memoria_bytes(self):
+        return self.bits.memoria_bytes()
+
+    def taxa_fp_teorica(self):
+        return taxa_fp_teorica(self.m, self.k, self.quantidade)
