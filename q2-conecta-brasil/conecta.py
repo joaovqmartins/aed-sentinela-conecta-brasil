@@ -22,9 +22,9 @@ def ler_rede(caminho):
     return n, m, conexoes
 
 def kruskal(n, conexoes):
-    """"Escolhe as conexões de menor custo total que ligam todos os municípios.
+    """Escolhe as conexões de menor custo total que ligam todos os municípios.
     
-    Devolve (selecionadas, custo_total, custo_todas. uf), em que cada item de selecionadas é (a, b, custo, grupos_restantes)."""
+    Devolve (selecionadas, custo_total, custo_todas, uf), em que cada item de selecionadas é (a, b, custo, grupos_restantes)."""
 
     custo_todas = sum(conexao[0] for conexao in conexoes)
 
@@ -45,13 +45,37 @@ def kruskal(n, conexoes):
 
     return selecionadas, custo_total, custo_todas, uf
 
+def listar_grupos(n, uf):
+    """Devolve a lista de grupos de municípios conectados.
+    
+    Cada grupo é uma lista de cidades em ordem crescente, e os grupos
+    vêm ordenados pela menor cidade de cada um 
+    """
+    grupos_por_raiz = {}
+    for cidade in range(1, n + 1):
+        raiz = uf.find(cidade)
+        if raiz not in grupos_por_raiz:
+            grupos_por_raiz[raiz] = []
+        grupos_por_raiz[raiz].append(cidade)
+
+    return list(grupos_por_raiz.values())
+
+
 if __name__ == "__main__":
-    n, m, conexoes = ler_rede("exemplo.txt")
-    selecionadas, custo_total, custo_todas, uf = kruskal(n, conexoes)
+    for nome in ["exemplo.txt", "desconexa.txt"]:
+        n, m, conexoes = ler_rede(nome)
+        selecionadas, custo_total, custo_todas, uf = kruskal(n, conexoes)
 
-    for a, b, custo, grupos in selecionadas:
-        print(a, "-", b, "| Custo:", custo, "| Grupos:", grupos)
+        print("Arquivo:", nome)
+        print("Conexões escolhidas:", len(selecionadas), "| Custo:", custo_total)
 
-    print("Custo total:", custo_total)
-    print("Custo de todas:", custo_todas)
-    print("Grupo no final:", uf.grupos)
+        if uf.grupos == 1:
+            print("Situação: VIÁVEL")
+        else:
+            print("Situação: INVIÁVEL")
+            for grupo in listar_grupos(n, uf):
+                print("  Grupo:", grupo)
+                
+        print()
+
+    
