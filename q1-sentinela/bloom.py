@@ -1,5 +1,29 @@
 """Filtro de Bloom implementado à mão para a Operação Sentinela."""
 
+import math
+
+LN2 = math.log(2)
+
+
+def calcular_m(n_esperado, taxa_fp):
+    """Quantidade de bits: m = ceil(-n * ln(p) / (ln 2)^2)."""
+    if n_esperado <= 0:
+        raise ValueError("n_esperado deve ser maior que zero")
+    if not 0 < taxa_fp < 1:
+        raise ValueError("taxa_fp deve estar entre 0 e 1 (exclusivo)")
+    return math.ceil(-n_esperado * math.log(taxa_fp) / (LN2 ** 2))
+
+
+def calcular_k(m, n_esperado):
+    """Quantidade de funções de hash: k = (m / n) * ln 2, no mínimo 1."""
+    return max(1, round((m / n_esperado) * LN2))
+
+
+def taxa_fp_teorica(m, k, n_inseridos):
+    """Taxa de falsos positivos esperada: (1 - e^(-k*n/m))^k."""
+    return (1 - math.exp(-k * n_inseridos / m)) ** k
+
+
 class VetorDeBits:
     """Vetor de m bits guardado num bytearray (8 bits por byte)."""
 
