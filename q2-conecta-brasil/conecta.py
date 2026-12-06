@@ -1,3 +1,6 @@
+import argparse
+import sys
+
 from union_find import UnionFind
 
 def ler_rede(caminho):
@@ -121,20 +124,48 @@ def gravar(caminho, texto):
     with open(caminho, "w", encoding="utf-8", newline="\n") as arquivo: 
         arquivo.write(texto)
 
-if __name__ == "__main__":
-    import sys
+def criar_parser():
+    """Define os argumentos aceitos na linha de comando."""
+    parser = argparse.ArgumentParser(
+        description="Conecta Brasil: seleciona as conexões de menor custo (kruskal)."
+    )
+    parser.add_argument("rede", help="arquivo de entrada no formato 'N M' + M linhas 'A B C'")
+    parser.add_argument("--saida", default="saida.txt",
+                        help="arquivo do relatório (padrão: saida.txt)")
+    parser.add_argument("--historico", default="historico.txt",
+                        help="arquivo do histórico (padrão: historico.txt)")
+    parser.add_argument("--consulta", nargs=2, type=int, action="append",
+                        metavar=("A", "B"),
+                        help="verifica se A e B estão conectados (pode repetir)")
+    return parser
+        
+
+def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    parser = criar_parser()
+    args = parser.parse_args()
 
-    for nome in ["exemplo.txt", "desconexa.txt"]:
-        n, m, conexoes = ler_rede(nome)
-        selecionadas, custo_total, custo_todas, uf = kruskal(n, conexoes)
+    n, m, conexoes = ler_rede(args.rede)
+    selecionadas, custo_total, custo_todas, uf = kruskal(n, conexoes)
 
-        grupos = listar_grupos(n, uf)
+    grupos = listar_grupos(n, uf)
 
-        relatorio = montar_relatorio(n, m, selecionadas, custo_total, custo_todas, grupos)
-        print(relatorio)
+    relatorio = montar_relatorio(n, m, selecionadas, custo_total, custo_todas, grupos)
+    print(relatorio, end="")
+    gravar(args.saida, relatorio)
+    gravar(args.historico, montar_historico(selecionadas))
 
-        gravar("saida.txt", relatorio)
-        gravar("historico.txt", montar_historico(selecionadas))
-    
-    
+    if args.consulta: 
+        print()
+        for a, b in args.consulta:
+            if not (1 <= a <= n and 1 <= b <= n):
+                parser.error(f"município fora do intervalo 1..{n}: {a} - {b}")
+            if uf.conectados(a, b):
+                situacao = "CONECTADOS"
+            else:
+                situacao = "NÃO CONECTADOS"
+            print(f"Consulta: {a} - {b} | {situacao}")
+
+if __name__ == "__main__":
+    main()
+
