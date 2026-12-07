@@ -22,7 +22,7 @@ Camada de verificação preliminar para identificadores suspeitos, com duas etap
 | `test_sentinela.py` | Testes de ponta a ponta do programa principal |
 | `experimentos.py` | Experimentos das configurações A (5%), B (1%) e C (0,1%) |
 | `resultados/experimentos.md` | Tabela com os resultados dos experimentos |
-| `relatorio/relatorio_q1.pdf` | Relatório técnico (fonte editável em `relatorio/relatorio_q1.html`) |
+| `relatorio/relatorio_q1.pdf` | Relatório técnico |
 
 ## 1. Gerar os dados de teste
 
