@@ -1,5 +1,6 @@
 __pycache__/
 q1-sentinela/dados/
+q1-sentinela/resultados/saida*.txt
 q2-conecta-brasil/saida.txt
 q2-conecta-brasil/historico.txt
 q2-conecta-brasil/cenario_*.txt
