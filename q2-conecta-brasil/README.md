@@ -18,8 +18,8 @@ implementada à mão (compressão de caminho + união por tamanho).
 | `exemplo.txt` | Rede do exemplo do enunciado (7 municípios, 11 conexões) |
 | `esperado.txt` | Saída esperada do exemplo, copiada do enunciado |
 | `desconexa.txt` | Rede pequena propositalmente desconectada |
-| `resultados_q2.md` | Tabela com os resultados dos experimentos |
-| `relatorio/relatorio_q2.pdf` | Relatório técnico (fonte editável em `relatorio/relatorio_q2.html`) |
+| `resultados/resultados_q2.md` | Tabela com os resultados dos experimentos |
+| `relatorio/relatorio_q2.pdf` | Relatório técnico |
 
 ## Formato de entrada
 
@@ -118,7 +118,7 @@ python experimentos.py
 ```
 
 Gera os cenários A (100/500), B (5.000/25.000), C (50.000/250.000) e D (rede desconexa
-50.000/250.000), mede tempo e memória e grava a tabela em `resultados_q2.md`.
+50.000/250.000), mede tempo e memória e grava a tabela em `resultados/resultados_q2.md`.
 
 ## Passo a passo: comandos usados para rodar e testar
 
@@ -192,7 +192,7 @@ O cenário C deve terminar em cerca de 1 segundo com 49.999 conexões selecionad
 python -m unittest -v
 ```
 
-**Passo 9 — Experimentos** (gera `resultados_q2.md`):
+**Passo 9 — Experimentos** (gera `resultados/resultados_q2.md`):
 
 ```powershell
 python experimentos.py

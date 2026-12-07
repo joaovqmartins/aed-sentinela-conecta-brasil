@@ -1,4 +1,5 @@
 """Experimentos da Q2: tempo, memória e resultados de cada cenário."""
+import os
 import random
 import time
 import tracemalloc
@@ -118,9 +119,10 @@ def main():
     texto = "\n".join(linhas) + "\n"
     print()
     print(texto)
-    with open("resultados_q2.md", "w", encoding="utf-8", newline="\n") as saida:
+    os.makedirs("resultados", exist_ok=True)
+    with open(os.path.join("resultados", "resultados_q2.md"), "w", encoding="utf-8", newline="\n") as saida:
         saida.write(texto)
-    print("Resultados salvos em resultados_q2.md")
+    print("Resultados salvos em resultados/resultados_q2.md")
 
 
 if __name__ == "__main__":
